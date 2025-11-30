@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GWM Management System (GWM 管理系统)</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+128&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* Estilos da Tela Inicial (Splash Screen) */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            /* IMAGEM SUBSTITUÍDA AQUI */
+            background-image: url('https://garagem360.com.br/wp-content/uploads/2023/04/Template-G360-2023-04-03T111514.675.jpg'); 
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: 1000;
+            transition: opacity 0.5s;
+        }
+
+        #splash-screen.hidden {
+            display: none;
+            opacity: 0;
+        }
+
+        #splash-content {
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 40px 60px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            text-align: center;
+        }
+
+        #splash-content h1 {
+            color: #fff;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+        }
+
+        #icon-container {
+            display: flex;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .action-box {
+            width: 180px;
+            height: 180px;
+            background-color: #007bff;
+            color: white;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s, background-color 0.2s;
+            text-align: center;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .action-box:hover {
+            transform: translateY(-5px);
+            background-color: #0056b3;
+        }
+
+        .action-box i {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .action-box .title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-top: 5px;
+        }
+        
+        /* Estilos da Aplicação Principal */
+        #app-container {
+            display: none;
+        }
+        
+        /* Estilos Gerais */
+        body { font-family: sans-serif; margin: 0; background-color: #f4f4f9; }
+        .container { max-width: 1200px; margin: 20px auto; background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        hr { border: 0; border-top: 1px solid #eee; margin: 30px 0; }
+        h1, h2 { color: #333; }
+        
+        /* Estilos do Formulário */
+        #form-alocacao label, #form-desalocacao label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        #form-alocacao input, #form-alocacao select,
+        #form-desalocacao input, #form-desalocacao select, #form-desalocacao button, #export-button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+        #form-alocacao button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+            transition: background-color 0.3s;
+        }
+        #form-alocacao button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Estilos de Desalocação */
+        #form-desalocacao button {
+            background-color: #dc3545;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+            transition: background-color 0.3s;
+        }
+        #form-desalocacao button:hover {
+            background-color: #c82333;
+        }
+        /* Estilos do Botão CSV */
+        #export-button {
+            background-color: #1e7e34;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        #export-button:hover {
+            background-color: #155724;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Estilos do Mapa de Estacionamento */
+        #parking-map {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        /* Estilo da Fileira (Lane) */
+        .row-section {
+            width: 100%;
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+        }
+        .row-header {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .row-spots {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        /* Estilo do Carro/Vaga */
+        .spot {
+            width: 60px;
+            height: 90px;
+            border: 2px solid;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.7em;
+            text-align: center;
+            border-radius: 4px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .spot:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Vaga VAZIA (Contorno Verde) */
+        .spot.empty {
+            border-color: #28a745;
+            background-color: #e6ffe6;
+            color: #28a745;
+            font-weight: bold;
+        }
+        .spot.empty::before {
+            content: 'LIVRE (免费)';
+            font-size: 0.8em;
+            margin-bottom: 5px;
+        }
+
+        /* Vaga OCUPADA (Contorno Vermelho) */
+        .spot.occupied {
+            border-color: #dc3545;
+            background-color: #ffe6e6;
+            color: #333;
+        }
+        .spot.occupied::before {
+            content: '🚗';
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+        .vin-display {
+            font-weight: bold;
+            word-break: break-all;
+            padding: 2px;
+            border-top: 1px solid #dc3545;
+            margin-top: 5px;
+            width: 90%;
+            font-size: 0.7em;
+        }
+        .date-display {
+            font-size: 0.7em;
+            margin-top: 2px;
+            color: #666;
+            line-height: 1.2;
+        }
+        
+        /* Estilos da Tabela de Estatísticas */
+        #stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 1em;
+        }
+        #stats-table th, #stats-table td {
+            border: 1px solid #ccc;
+            padding: 12px;
+            text-align: center;
+        }
+        #stats-table th {
+            background-color: #007bff;
+            color: white;
+        }
+        #stats-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        /* Tooltip de Código de Barras - AJUSTADO PARA FICAR SOBRE AS VAGAS */
+        .barcode-tooltip {
+            position: fixed; 
+            z-index: 1000; 
+            background-color: white; 
+            border: 2px solid #333;
+            border-radius: 3px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            white-space: nowrap;
+            display: none;
+            width: 300px; 
+            height: 120px; 
+            box-sizing: border-box; 
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            pointer-events: none; 
+        }
+        .barcode-text {
+            font-family: 'Libre Barcode 128', sans-serif;
+            font-size: 50px; 
+            line-height: 1;
+            max-width: 100%; 
+            overflow: hidden; 
+        }
+        .barcode-vin-number {
+            font-family: sans-serif;
+            font-size: 1.2em;
+            margin-top: 5px;
+            word-break: break-all;
+            padding: 0 10px; 
+        }
+
+        /* Estilo para a barra de pesquisa de Alocação - COMPACTO */
+        #search-container-alocar {
+            margin-top: 5px; 
+            margin-bottom: 20px;
+            padding: 10px; 
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #eaf2ff;
+        }
+        #search-container-alocar h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #007bff;
+            font-size: 1.1em; 
+        }
+
+        /* NOVO: Estilo para o container de controle (Input + Botões) */
+        #vin-search-alocar-controls {
+            display: flex;
+            gap: 5px;
+            align-items: flex-start;
+        }
+
+        /* Ajustando o input de pesquisa para ser mais compacto */
+        #vin-search-alocar {
+            flex-grow: 1;
+            padding: 8px; 
+            margin-bottom: 0;
+            font-size: 0.9em; 
+        }
+        
+        /* Estilizando os botões */
+        #clear-search-button {
+            padding: 8px 10px; 
+            font-size: 0.9em; 
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+            height: 35px;
+            margin-top: 0;
+            transition: background-color 0.3s;
+        }
+        
+        #clear-search-button {
+            background-color: #ffc107;
+            color: #333;
+        }
+        #clear-search-button:hover {
+            background-color: #e0a800;
+        }
+        
+        /* Botão de Menu Principal */
+        #return-to-menu-button {
+            display: block;
+            width: 300px;
+            margin: 10px 0 20px 0;
+            padding: 10px;
+            font-size: 1em; 
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: #f0f0f0; 
+            color: #333;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        #return-to-menu-button:hover {
+            background-color: #e0e0e0;
+        }
+
+        /* EFEITO DE PISCAR */
+        @keyframes blink-animation {
+            0%, 49% { border-color: #ffc107; background-color: #fff8e1; box-shadow: 0 0 10px #ffc107; }
+            50%, 100% { border-color: #dc3545; background-color: #ffe6e6; box-shadow: none; }
+        }
+
+        .highlight-blink {
+            animation: blink-animation 0.5s steps(1, start) 6;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div id="splash-content">
+            <h1>GWM Management System (GWM 管理系统)</h1>
+            <div id="icon-container">
+                <div class="action-box" id="box-repair-icon" onclick="loadApp('repair')">
+                    <i class="fas fa-tools"></i>
+                    <div class="title">Box Repair (维修车间)</div>
+                </div>
+                <div class="action-box" id="parking-icon" onclick="loadApp('parking')">
+                    <i class="fas fa-parking"></i>
+                    <div class="title">Parking (泊车)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="app-container">
+        <div class="container">
+            <h1>🅿️ Parking Management GWM - Repair (泊车管理 GWM - 维修)</h1>
+            
+            <button id="return-to-menu-button">⬅️ Retornar ao menu principal (返回主菜单)</button>
+
+            <div class="form-group">
+                <section id="alocacao">
+                    <h2>Alocar Carro (分配车辆)</h2>
+                    
+                    <form id="form-alocacao">
+                        <label for="vin-number">VIN NUMBER (17 Caracteres) (VIN 号码):</label>
+                        <input type="text" id="vin-number" maxlength="17" required pattern="[a-zA-Z0-9]{17}" title="Deve conter exatamente 17 caracteres alfanuméricos (letras e números).">
+
+                        <label for="lane">Pista (Lane):</label>
+                        <select id="lane" required>
+                            <option value="">Selecione a Pista (选择线)</option>
+                            <option value="A">Lane A (A 线)</option>
+                            <option value="B">Lane B (B 线)</option>
+                            <option value="C">Lane C (C 线)</option>
+                            <option value="D">Lane D (D 线)</option>
+                            <option value="E">Lane E (E 线)</option>
+                            <option value="F">Lane F (F 线)</option>
+                        </select>
+
+                        <label for="spot-number">Vagas (1-34) (车位):</label>
+                        <input type="number" id="spot-number" min="1" max="34" required>
+
+                        <button type="submit">Alocar Carro (分配车辆)</button>
+                    </form>
+
+                    <div id="search-container-alocar">
+                        <h3>🔍 Buscar Carro por VIN (通过 VIN 查找汽车)</h3>
+                        
+                        <label for="vin-search-alocar" style="margin-top: 0;">VIN NUMBER (Completo ou Últimos 6 Dígitos) (完整的 VIN 号码或后 6 位):</label>
+                        
+                        <div id="vin-search-alocar-controls">
+                            <input type="text" id="vin-search-alocar" maxlength="17" placeholder="Digite VIN (输入 VIN)">
+                            <button id="clear-search-button" title="Limpar campo e resultados">🧹 Limpar (清除)</button>
+                            </div>
+
+                        <p style="font-size: 0.7em; margin-top: 5px; margin-bottom: 5px;">* Aperte **ENTER** para buscar. (按 **ENTER** 键搜索)</p>
+                        
+                        <div id="search-results">
+                            </div>
+                    </div>
+                </section>
+                
+                <section id="desalocacao">
+                    <h2>Desalocar Carro (释放车辆)</h2>
+                    
+                    <p style="font-size: 0.9em; margin-top: 5px;">* Preencha abaixo ou use o mapa para desalocar. (填写以下内容或使用地图释放)</p>
+
+                    <form id="form-desalocacao">
+                        <label for="free-lane">Pista (Lane):</label>
+                        <select id="free-lane" required>
+                            <option value="">Selecione a Pista (选择线)</option>
+                            <option value="A">Lane A (A 线)</option>
+                            <option value="B">Lane B (B 线)</option>
+                            <option value="C">Lane C (C 线)</option>
+                            <option value="D">Lane D (D 线)</option>
+                            <option value="E">Lane E (E 线)</option>
+                            <option value="F">Lane F (F 线)</option>
+                        </select>
+
+                        <label for="free-spot-number">Vagas (1-34) (车位):</label>
+                        <input type="number" id="free-spot-number" min="1" max="34" required>
+
+                        <button type="submit">Desalocar Carro (释放车辆)</button>
+                    </form>
+                    <p style="font-size: 0.9em; margin-top: -10px;">* Clique no carro no mapa para desalocar. (点击地图上的车位以释放)</p>
+                </section>
+            </div>
+            
+            <p id="message" style="margin-top: 10px; font-weight: bold; padding: 10px; border-radius: 4px;"></p>
+
+            <hr>
+
+            <button id="export-button">Exportar Dados para CSV (导出数据到 CSV)</button>
+
+            <section id="consulta">
+                <h2>Estatísticas e Visualização (统计和视图)</h2>
+                
+                <h3>Estatísticas Atuais (当前统计)</h3>
+                <table id="stats-table">
+                    <thead>
+                        <tr>
+                            <th>Total de Vagas (总车位)</th>
+                            <th>Vagas Ocupadas (已占用)</th>
+                            <th>Vagas Livres (空闲)</th>
+                            <th>Taxa de Ocupação (占用率)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stats-body">
+                        </tbody>
+                </table>
+                
+                <h3 style="margin-top: 30px;">Visualização do Estacionamento (Total: 204 Vagas) (停车场视图)</h3>
+                <div id="parking-map">
+                    </div>
+            </section>
+        </div>
+    </div>
+    
+    <div id="barcodeTooltip" class="barcode-tooltip"></div>
+
+    <script>
+        // MUDANÇA: URL AGORA APONTA PARA O SERVIDOR FLASK (padronizado)
+        const API_BASE_URL = 'http://127.0.0.1:5000/api/parking'; 
+
+        const LANES = ['A', 'B', 'C', 'D', 'E', 'F'];
+        const MAX_SPOTS = 34;
+        const TOTAL_SPOTS = LANES.length * MAX_SPOTS;
+        const messageElement = document.getElementById('message');
+        const barcodeTooltip = document.getElementById('barcodeTooltip');
+        const exportButton = document.getElementById('export-button');
+        const splashScreen = document.getElementById('splash-screen');
+        const appContainer = document.getElementById('app-container');
+        
+        const vinSearchAlocarInput = document.getElementById('vin-search-alocar');
+        const searchResultsDiv = document.getElementById('search-results');
+        const clearSearchButton = document.getElementById('clear-search-button');
+        const returnToMenuButton = document.getElementById('return-to-menu-button'); 
+        const freeLaneSelect = document.getElementById('free-lane');
+        const freeSpotInput = document.getElementById('free-spot-number');
+
+        let blinkTimeoutId = null;
+
+        /**
+         * FUNÇÃO DE NAVEGAÇÃO: Carrega a aplicação principal e esconde a tela inicial.
+         */
+        function loadApp(appType) {
+            if (appType === 'repair') {
+                document.querySelector('h1').innerHTML = '🅿️ Parking Management GWM - Repair (泊车管理 GWM - 维修)';
+            } else if (appType === 'parking') {
+                document.querySelector('h1').innerHTML = '🅿️ Parking Management GWM - Parking (泊车管理 GWM - 泊车)';
+            }
+            
+            splashScreen.style.opacity = '0';
+            setTimeout(() => {
+                splashScreen.classList.add('hidden');
+                appContainer.style.display = 'block';
+            }, 500); 
+
+            initialize();
+        }
+
+        // Evento para retornar ao menu principal
+        returnToMenuButton.addEventListener('click', function() {
+            appContainer.style.display = 'none';
+            splashScreen.classList.remove('hidden');
+            setTimeout(() => {
+                splashScreen.style.opacity = '1';
+            }, 10);
+            
+            window.location.reload(); 
+        });
+
+
+        /**
+         * Exibe a mensagem de feedback.
+         */
+        function showMessage(text, type = 'info') {
+            messageElement.textContent = text;
+            if (type === 'success') {
+                messageElement.style.color = 'green';
+                messageElement.style.backgroundColor = '#e6ffe6';
+            } else if (type === 'error') {
+                messageElement.style.color = 'red';
+                messageElement.style.backgroundColor = '#ffe6e6';
+            } else {
+                messageElement.style.color = 'blue';
+                messageElement.style.backgroundColor = '#e6f0ff';
+            }
+        }
+        
+        // --- Funções de Comunicação com a API (Back-end Python/MySQL) ---
+        
+        /**
+         * Carrega todos os registros de estacionamento do Back-end.
+         */
+        async function loadAllParkingData() {
+            try {
+                const response = await fetch(API_BASE_URL, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Erro de rede ao carregar dados: ${response.status} ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                // Converte a lista de objetos para o formato Map<spotKey, entry>
+                const dataMap = {};
+                data.forEach(entry => {
+                    dataMap[entry.spot_key] = {
+                        spotKey: entry.spot_key,
+                        vin: entry.vin,
+                        lane: entry.lane,
+                        spot: entry.spot_number,
+                        timestamp: entry.timestamp,
+                        dateFormatted: entry.date_formatted
+                    };
+                });
+                return dataMap;
+
+            } catch (e) {
+                console.error("Erro ao carregar dados do MySQL via API:", e);
+                // Retorna um objeto vazio em caso de falha de conexão ou dados
+                return {}; 
+            }
+        }
+
+        /**
+         * Salva um registro (Alocação) no Back-end.
+         */
+        async function saveParkingEntry(entry) {
+            const response = await fetch(API_BASE_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(entry)
+            });
+            
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ message: 'Erro desconhecido' }));
+                throw new Error(errorData.message || `Falha na alocação: ${response.statusText}`);
+            }
+            return response.json();
+        }
+
+        /**
+         * Deleta um registro (Desalocação) no Back-end.
+         */
+        async function deleteParkingEntry(spotKey) {
+            const response = await fetch(`${API_BASE_URL}/${spotKey}`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            
+            if (!response.ok) {
+                 const errorData = await response.json().catch(() => ({ message: 'Erro desconhecido' }));
+                throw new Error(errorData.message || `Falha na desalocação: ${response.statusText}`);
+            }
+            return response.json();
+        }
+        
+        /**
+         * Busca o carro pelo VIN (completo ou 6 dígitos) no Back-end.
+         */
+        async function findCarByVin(vin) {
+            vin = vin.toUpperCase().trim();
+            
+            if (vin.length !== 17 && vin.length !== 6) {
+                return null;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/search?vin=${vin}`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (response.status === 404) {
+                    return null;
+                }
+                
+                if (!response.ok) {
+                    throw new Error(`Erro na busca por VIN: ${response.statusText}`);
+                }
+
+                const entry = await response.json();
+                
+                 return {
+                    spotKey: entry.spot_key,
+                    vin: entry.vin,
+                    lane: entry.lane,
+                    spot: entry.spot_number,
+                    timestamp: entry.timestamp,
+                    dateFormatted: entry.date_formatted
+                };
+
+
+            } catch (e) {
+                console.error("Erro na busca por VIN via API:", e);
+                return null;
+            }
+        }
+
+        // --- Funções de Lógica e Renderização ---
+
+        /**
+         * Função para remover o efeito de piscar de todos os elementos.
+         */
+        function stopBlinking() {
+            clearTimeout(blinkTimeoutId);
+            document.querySelectorAll('.highlight-blink').forEach(el => el.classList.remove('highlight-blink'));
+        }
+
+        // Função para exibir os resultados da pesquisa E FAZER PISCAR NO MAPA
+        function displaySearchResults(entry) {
+            stopBlinking();
+
+            if (entry) {
+                const cleanVin = entry.vin;
+                const spotKey = entry.spotKey;
+
+                searchResultsDiv.innerHTML = `
+                    <p><strong>Carro Encontrado (找到汽车):</strong></p>
+                    <p>VIN Completo (完整的 VIN): <strong>${cleanVin}</strong></p>
+                    <p>Localização (位置): <strong>${spotKey}</strong></p>
+                    <p>Data/Hora Inclusão (添加日期/时间): <strong>${entry.dateFormatted}</strong></p>
+                    <p style="margin-top: 5px; font-weight: bold; color: #dc3545;">ESTACIONADO (已停车)</p>
+                `;
+                searchResultsDiv.style.display = 'block';
+                showMessage(`Carro VIN ${cleanVin} encontrado na vaga ${spotKey}. Localização piscando!`, 'success');
+                
+                const targetSpot = document.getElementById(`spot-${spotKey}`);
+                
+                if (targetSpot) {
+                    targetSpot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    targetSpot.classList.add('highlight-blink');
+                    
+                    blinkTimeoutId = setTimeout(() => {
+                        targetSpot.classList.remove('highlight-blink');
+                    }, 3000); 
+                }
+
+            } else {
+                searchResultsDiv.innerHTML = `
+                    <p><strong>Resultado (结果):</strong></p>
+                    <p>Nenhum carro encontrado com esse VIN. (未找到该 VIN 的汽车)</p>
+                    <p style="margin-top: 5px; font-weight: bold; color: #28a745;">LIVRE (免费)</p>
+                `;
+                searchResultsDiv.style.display = 'block';
+                showMessage(`Informação (信息): Nenhum carro encontrado.`, 'info');
+            }
+        }
+
+        // Evento para pesquisa de VIN ao pressionar ENTER (na seção de ALOCAÇÃO)
+        vinSearchAlocarInput.addEventListener('keydown', async function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault(); 
+                const vin = this.value;
+                
+                if (vin.length !== 17 && vin.length !== 6) {
+                    showMessage(`Erro (错误): O VIN deve ter 17 ou 6 dígitos. Você digitou ${vin.length}.`, 'error');
+                    searchResultsDiv.style.display = 'none';
+                    return;
+                }
+                
+                const car = await findCarByVin(vin);
+                displaySearchResults(car);
+                
+                if (car) {
+                    freeLaneSelect.value = car.lane;
+                    freeSpotInput.value = car.spot;
+                } else {
+                    freeLaneSelect.value = "";
+                    freeSpotInput.value = "";
+                }
+            }
+        });
+
+        // Evento para limpar a pesquisa
+        clearSearchButton.addEventListener('click', function() {
+            vinSearchAlocarInput.value = '';
+            searchResultsDiv.innerHTML = '';
+            searchResultsDiv.style.display = 'none';
+            freeLaneSelect.value = "";
+            freeSpotInput.value = "";
+            stopBlinking();
+            showMessage('Pesquisa e campos de desalocação limpos. (搜索和释放字段已清除)', 'info');
+        });
+
+        function updateStatsTable(occupiedCount) {
+            const freeCount = TOTAL_SPOTS - occupiedCount;
+            const occupancyRate = ((occupiedCount / TOTAL_SPOTS) * 100).toFixed(2);
+            
+            const statsBody = document.getElementById('stats-body');
+            statsBody.innerHTML = `
+                <tr>
+                    <td>${TOTAL_SPOTS}</td>
+                    <td>${occupiedCount}</td>
+                    <td>${freeCount}</td>
+                    <td>${occupancyRate}%</td>
+                </tr>
+            `;
+        }
+
+        // Função principal para alocar um carro (ASYNC)
+        document.getElementById('form-alocacao').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const vinInput = document.getElementById('vin-number');
+            const vinNumber = vinInput.value.toUpperCase();
+            const lane = document.getElementById('lane').value;
+            const spotNumber = parseInt(document.getElementById('spot-number').value);
+            
+            const vinRegex = /^[A-Z0-9]{17}$/;
+            if (!vinRegex.test(vinNumber)) {
+                showMessage("Erro (错误): O VIN NUMBER deve conter exatamente 17 caracteres alfanuméricos.", 'error');
+                return;
+            }
+
+            const spotKey = `${lane}${spotNumber}`;
+
+            try {
+                const now = new Date();
+                
+                // Dados para enviar para a API
+                const payload = {
+                    spot_key: spotKey,
+                    vin: vinNumber,
+                    lane: lane,
+                    spot_number: spotNumber,
+                    timestamp: now.toISOString(),
+                    date_formatted: now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR')
+                };
+
+                await saveParkingEntry(payload);
+                await generateParkingMap(); 
+                showMessage(`Sucesso (成功)! Carro VIN ${vinNumber} alocado em ${spotKey}. Data/Hora: ${payload.date_formatted}`, 'success');
+                document.getElementById('form-alocacao').reset();
+                searchResultsDiv.style.display = 'none'; 
+                vinSearchAlocarInput.value = '';
+
+            } catch (e) {
+                console.error("Erro na alocação:", e);
+                showMessage(`Erro (错误): ${e.message}`, 'error'); 
+            }
+        });
+
+        // Função para desalocar um carro (ASYNC)
+        async function freeSpot(lane, spotNumber) {
+            const spotKey = `${lane}${spotNumber}`;
+            
+            try {
+                const result = await deleteParkingEntry(spotKey); 
+                const vin = result.vin || spotKey;
+
+                await generateParkingMap();
+                showMessage(`Vaga ${spotKey} liberada com sucesso (成功释放). VIN ${vin} saiu.`, 'success');
+                
+                searchResultsDiv.style.display = 'none'; 
+                vinSearchAlocarInput.value = '';
+                freeLaneSelect.value = "";
+                freeSpotInput.value = "";
+
+            } catch (e) {
+                console.error("Erro na desalocação:", e);
+                showMessage(`Erro (错误): ${e.message}`, 'error');
+            }
+        }
+
+        // Desalocação por formulário (ASYNC)
+        document.getElementById('form-desalocacao').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const lane = document.getElementById('free-lane').value;
+            const spotNumber = parseInt(document.getElementById('free-spot-number').value);
+            
+            if (lane && spotNumber) {
+                await freeSpot(lane, spotNumber);
+            } else {
+                showMessage('Erro (错误): Por favor, selecione a Pista e o Número da Vaga.', 'error');
+            }
+            document.getElementById('form-desalocacao').reset();
+        });
+
+
+        // Função para Exportar para CSV (ASYNC)
+        async function exportToCSV() {
+            try {
+                const parkingData = await loadAllParkingData();
+                
+                if (Object.keys(parkingData).length === 0) {
+                    showMessage("Informação (信息): Nenhum dado para exportar.", 'info');
+                    return;
+                }
+
+                let csv = "Vaga (Lane+Spot),Pista (Lane),Numero da Vaga (Spot),VIN Number,Data/Hora de Alocacao (Date/Time Alocated)\n";
+
+                const dataArray = Object.values(parkingData); 
+                dataArray.sort((a, b) => a.spotKey.localeCompare(b.spotKey));
+                
+                dataArray.forEach(entry => {
+                    const cleanVin = entry.vin; 
+                    csv += `${entry.spotKey},${entry.lane},${entry.spot},${cleanVin},"${entry.dateFormatted}"\n`;
+                });
+
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement("a");
+                const url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                link.setAttribute("download", "GWM_Parking_Data_Repair.csv");
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showMessage(`Sucesso (成功)! ${dataArray.length} registros exportados para GWM_Parking_Data_Repair.csv.`, 'success');
+
+            } catch (e) {
+                console.error("Erro na exportação de CSV:", e);
+                showMessage("Erro (错误): Falha na exportação para CSV.", 'error');
+            }
+        }
+        exportButton.addEventListener('click', exportToCSV);
+
+
+        /**
+         * Gera e renderiza o mapa de estacionamento.
+         */
+        async function generateParkingMap() {
+            const parkingMapElement = document.getElementById('parking-map');
+            parkingMapElement.innerHTML = '';
+            
+            try {
+                const parkingData = await loadAllParkingData();
+                let occupiedCount = 0;
+
+                LANES.forEach(lane => {
+                    const rowSection = document.createElement('div');
+                    rowSection.className = 'row-section';
+                    rowSection.innerHTML = `<div class="row-header">Pista ${lane} (${lane} 线)</div>`;
+                    
+                    const rowSpots = document.createElement('div');
+                    rowSpots.className = 'row-spots';
+
+                    for (let i = 1; i <= MAX_SPOTS; i++) {
+                        const spotKey = `${lane}${i}`;
+                        const entry = parkingData[spotKey];
+                        const isOccupied = !!entry;
+
+                        const spotDiv = document.createElement('div');
+                        spotDiv.id = `spot-${spotKey}`;
+                        spotDiv.className = `spot ${isOccupied ? 'occupied' : 'empty'}`;
+                        
+                        spotDiv.innerHTML += `<div>${i}</div>`; 
+
+                        if (isOccupied) {
+                            occupiedCount++;
+                            const vinDisplay = document.createElement('div');
+                            vinDisplay.className = 'vin-display';
+                            const cleanVin = entry.vin; 
+                            vinDisplay.textContent = cleanVin.slice(-6); 
+                            spotDiv.appendChild(vinDisplay);
+
+                            const dateDisplay = document.createElement('div');
+                            dateDisplay.className = 'date-display';
+                            dateDisplay.textContent = entry.dateFormatted.split(' ')[0];
+                            spotDiv.appendChild(dateDisplay);
+                            
+                            // Eventos de Tooltip e Desalocação
+                            spotDiv.addEventListener('mouseenter', (e) => showBarcodeTooltip(e, cleanVin));
+                            spotDiv.addEventListener('mouseleave', hideBarcodeTooltip);
+                            spotDiv.addEventListener('click', () => {
+                                if (confirm(`Deseja realmente desalocar o VIN ${cleanVin} da vaga ${spotKey}? (您确定要释放车位 ${spotKey} 的 VIN ${cleanVin} 吗?)`)) {
+                                    freeSpot(lane, i);
+                                }
+                            });
+                            
+                        } else {
+                            // Evento de clique para preencher os campos de alocação (Vaga Livre)
+                            spotDiv.addEventListener('click', () => {
+                                document.getElementById('lane').value = lane;
+                                document.getElementById('spot-number').value = i;
+                                document.getElementById('vin-number').focus();
+                                showMessage(`Vaga ${spotKey} selecionada para alocação. (已选择车位 ${spotKey} 进行分配)`, 'info');
+                            });
+                        }
+                        
+                        rowSpots.appendChild(spotDiv);
+                    }
+
+                    rowSection.appendChild(rowSpots);
+                    parkingMapElement.appendChild(rowSection);
+                });
+
+                // Atualiza as estatísticas
+                updateStatsTable(occupiedCount);
+                
+            } catch (e) {
+                console.error("Erro ao gerar mapa:", e);
+                // NOTA: Mensagem de erro alterada para indicar falha de comunicação com a API/DB
+                showMessage("Erro (错误): Falha ao carregar dados do estacionamento (Verifique se o servidor Python está rodando).", 'error');
+            }
+        }
+
+        // Funções de Barcode Tooltip - USANDO POSITION: FIXED
+        function showBarcodeTooltip(event, vin) {
+            const cleanVin = vin; 
+            barcodeTooltip.style.display = 'flex';
+            barcodeTooltip.innerHTML = `
+                <div class="barcode-text">${cleanVin}</div>
+                <div class="barcode-vin-number">${cleanVin}</div>
+            `;
+            
+            const spotRect = event.currentTarget.getBoundingClientRect();
+            
+            // Posiciona o tooltip no centro horizontal do spot, 10px acima do topo (usando fixed position)
+            barcodeTooltip.style.left = `${spotRect.left + (spotRect.width / 2) - (barcodeTooltip.offsetWidth / 2)}px`;
+            barcodeTooltip.style.top = `${spotRect.top - barcodeTooltip.offsetHeight - 10}px`; 
+            
+            barcodeTooltip.style.display = 'flex';
+        }
+
+        function hideBarcodeTooltip() {
+            barcodeTooltip.style.display = 'none';
+        }
+
+
+        /**
+         * Inicialização da Aplicação
+         */
+        async function initialize() {
+             try {
+                await generateParkingMap();
+            } catch (e) {
+                console.warn("Aviso (警告): Não foi possível inicializar o mapa.", e);
+            }
+        }
+    </script>
+</body>
+</html>
